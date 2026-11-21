@@ -338,6 +338,9 @@ Configure annotation processing properly:
 	* [GitHub Copilot](https://marketplace.eclipse.org/content/github-copilot)
 
 Local model via [Strata](https://github.com/Niko1221/Strata) (any GPU) or [Basalt](https://github.com/jesdga95/basalt) (on Nvidia 50xx):
+
+* Anthropic-bound traffic: with a local gateway only the model calls should leave the machine, so switch the rest off. `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` covers auto-updates, telemetry, error reporting, the feedback survey, Claude-drafted feedback, release notes, PR-badge checks, fast-mode availability checks and feature-flag fetching. It does not cover the official plugin-marketplace auto-install (`CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL`) and it does not affect gateway model discovery. The per-item switches are `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, `DISABLE_AUTOUPDATER` (`DISABLE_UPDATES` is stricter: it also blocks `claude update` and `claude install`), `DISABLE_GROWTHBOOK` (the current name is `CLAUDE_CODE_DISABLE_FEATURE_FLAGS`, but v2.1.124 through v2.1.318 read only this one) and the cross-tool `DO_NOT_TRACK`. For the Claude Code names any non-empty value opts out — even `0` or `false` — so the variable has to be absent to opt back in; `DO_NOT_TRACK` is read as an ordinary boolean. Put them in the `env` block of the user-scope settings file (the Claude Code block below), not in the project's shared settings: shared files are not a reliable place for the telemetry variables, and `env` is read at session start, so a session that is already running keeps the values it started with. `skipWebFetchPreflight` is a different shape — a **top-level setting, not an env variable** — and it is the one worth having on a local gateway: gateway mode already stops the CLI's usage analytics and its authenticated calls to Anthropic, and the WebFetch tool's hostname-only blocklist lookup is the request that survives, which this skips.
+* Context window numbers: the engine's `n_ctx` minus the output budget minus a headroom buffer — 1,048,576 − 65,536 − 12,288 = **970752** where the card loads the 1M prompt path, 524,288 − 65,536 − 12,288 = **446464** where it does not. Claude Code reads `CLAUDE_CODE_MAX_CONTEXT_TOKENS` and the top-level `autoCompactWindow`, and only the second one decides when auto-compact fires, so keep the two equal. The same rule sizes the window keys in the DSH, Codex and Kilo blocks below, and Claude Desktop has no window key at all — its gateway entry names the model, and the window comes from the engine behind the router.
 * Claude Code: replace content
 ```json
 # nano ~/.claude/settings.json
@@ -347,9 +350,15 @@ Local model via [Strata](https://github.com/Niko1221/Strata) (any GPU) or [Basal
     "ANTHROPIC_AUTH_TOKEN": "not-needed",
     "ANTHROPIC_MODEL": "qwen3.8-flash-next",
     "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
-    "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "446464",
+    "DISABLE_TELEMETRY": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+    "DISABLE_AUTOUPDATER": "1",
+    "DISABLE_GROWTHBOOK": "1",
+    "DO_NOT_TRACK": "1",
+    "CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL": "1",
+    "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "970752",
     "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "65536",
-    "MAX_THINKING_TOKENS": "16384",
+    "MAX_THINKING_TOKENS": "32768",
     "SHELL": "/bin/bash",
     "XERJ_API_KEY": "<content of ~/.local/share/xerj/data/admin.key>",
     "XERJ_URL": "http://localhost:8070"
@@ -358,7 +367,8 @@ Local model via [Strata](https://github.com/Niko1221/Strata) (any GPU) or [Basal
     "defaultMode": "bypassPermissions",
     "disableAutoMode": "disable"
   },
-  "autoCompactWindow": 446464,
+  "autoCompactWindow": 970752,
+  "skipWebFetchPreflight": true,
   "modelSettings": {
     "qwen3.8-flash-next": {
       "effortLevel": "xhigh"
@@ -377,6 +387,7 @@ Local model via [Strata](https://github.com/Niko1221/Strata) (any GPU) or [Basal
   "skipWorkflowUsageWarning": true
 }
 ```
+On an engine that cannot load the 1M prompt path both keys take `446464` = 524288 − 65536 − 12288 instead; the traffic switches stay as they are.
 * Claude Desktop ([claude-desktop-extra](https://github.com/patrickjaja/claude-desktop-extra)): add the repository
 ```ini
 # nano /etc/pacman.conf
@@ -438,12 +449,12 @@ and replace the profile config, where `<id>` is the `appliedId` from `_meta.json
         baseURL: http://localhost:8081/v1
         timeoutMs: 1800000
         streamIdleTimeoutMs: 1800000
-        defaultContextWindow: 446464
+        defaultContextWindow: 970752  # 1048576 - 65536 output - 12288 headroom; use 487872 on a 524288 engine
         defaultMaxTokens: 65536
         models:
           - id: qwen3.8-flash-next-iq3_s
             name: qwen3.8-flash-next-iq3_s
-            contextWindow: 446464
+            contextWindow: 970752  # same pair as defaultContextWindow
             maxTokens: 65536
             input:
               - text
@@ -461,7 +472,7 @@ and replace the profile config, where `<id>` is the `appliedId` from `_meta.json
 # nano ~/.codex/config.toml
 model = "local-model"                        # any name; the router answers with its model
 model_provider = "local-provider"
-model_context_window = 446464                # router n_ctx 524288 - 65536 output - buffer
+model_context_window = 970752                # router n_ctx 1048576 - 65536 output - 12288 headroom (446464 on a 524288 engine)
 show_raw_agent_reasoning = true         # show the model's thinking (it writes no summaries)
 model_reasoning_effort = "high"     # none, low, medium or high; default: the model's (high)
 
@@ -490,7 +501,7 @@ stream_idle_timeout_ms = 600000         # a first, long prompt can take minutes 
           "name": "local-model",
           "reasoning": true,
           "limit": {
-            "context": 446464,
+            "context": 970752,  // 1048576 - 65536 output - 12288 headroom (446464 on a 524288 engine)
             "output": 65536
           }
         }
