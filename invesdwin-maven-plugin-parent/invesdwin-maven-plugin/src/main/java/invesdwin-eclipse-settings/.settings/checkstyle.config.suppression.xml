@@ -9,6 +9,4 @@
 	<suppress files="[\\/]generated-sources[\\/]" checks="[a-zA-Z0-9]*"/>
 	<suppress files="[\\/]generated-test-sources[\\/]" checks="[a-zA-Z0-9]*"/>
 	<suppress files=".apt_generated_tests[\\/]" checks="[a-zA-Z0-9]*"/>
-	<!-- the debug-stacktrace switch: only the property-driven enabler and the tests that own the toggle -->
-	<suppress files="(ContextProperties|ThrowablesTest|RetryLaterFilterTest)\.java" checks="RegexpSinglelineJava" id="debugStackTraceEnabled" />
 </suppressions>
