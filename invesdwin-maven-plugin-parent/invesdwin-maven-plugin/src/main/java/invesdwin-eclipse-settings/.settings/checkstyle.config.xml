@@ -814,7 +814,7 @@
 		</module>
 		<module name="RegexpSinglelineJava">
 			<property name="id" value="debugStackTraceEnabled" />
-			<property name="format" value="Throwables\.setDebugStackTraceEnabled\(" />
+			<property name="format" value="Throwables\.setDebugStackTraceEnabled\s*\([^)]*\)\s*;" />
 			<property name="ignoreComments" value="true" />
 			<property name="message"
 				value="Never enable debug stack traces in committed code: it swaps every closeable iterator for the tracing impl (ACloseableIterator) and every fast exception for a stack-capturing one, which is a large constant cost on the store and retry paths. Use the Throwables.DEBUG_STACK_TRACE_ENABLED property (set in ContextProperties) or a locally uncommitted edit instead." />
