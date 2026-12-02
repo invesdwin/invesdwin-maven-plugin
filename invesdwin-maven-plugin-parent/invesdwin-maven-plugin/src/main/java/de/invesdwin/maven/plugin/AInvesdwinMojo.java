@@ -32,7 +32,7 @@ public abstract class AInvesdwinMojo extends AbstractMojo {
 	 */
 	private BuildContext buildContext;
 	/**
-	 * @parameter default-value="false"
+	 * @parameter property="invesdwin.useEclipseSettings" default-value="false"
 	 * @required
 	 */
 	private boolean useInvesdwinEclipseSettings;
