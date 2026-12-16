@@ -24,6 +24,17 @@
 	<module name="FileTabCharacter">
 		<property name="eachLine" value="true" />
 	</module>
+
+	<!-- An orphaned javadoc: a doc comment ending on a line that is only */ immediately followed by a line that is
+		only /** binds to nothing, renders nowhere, and the member it describes silently loses its documentation.
+		The usual cause is inserting a new javadoc directly above a member that already has one. -->
+	<module name="RegexpMultiline">
+		<property name="id" value="OrphanedJavadocComment" />
+		<property name="format" value="^[ \t]*\*/[ \t]*\r?\n[ \t]*/\*\*" />
+		<property name="message" value="Orphaned javadoc block: a */ line is immediately followed by a /** line, so the first block documents nothing." />
+		<property name="fileExtensions" value="java" />
+	</module>
+
 	<module name="TreeWalker">
 		<!-- Allow CHECKSTYLE:OFF and CHECKSTYLE:ON comments -->
 		<module name="SuppressionCommentFilter" />
