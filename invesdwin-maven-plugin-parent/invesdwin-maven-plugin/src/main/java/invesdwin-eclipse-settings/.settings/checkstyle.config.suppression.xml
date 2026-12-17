@@ -9,4 +9,13 @@
 	<suppress files="[\\/]generated-sources[\\/]" checks="[a-zA-Z0-9]*"/>
 	<suppress files="[\\/]generated-test-sources[\\/]" checks="[a-zA-Z0-9]*"/>
 	<suppress files=".apt_generated_tests[\\/]" checks="[a-zA-Z0-9]*"/>
+
+	<!-- Vendored upstream copies that sit inside our own reactors (MPJ Express under the grid-mpi-test
+		 module) and under dependencies/ are study-only sources: this fleet does not re-comment someone
+		 else's code, so the orphaned-javadoc check does not apply to them. Suppressed by check name because
+		 checkstyle 8.25's SuppressionFilter did not honour the check id here (measured: id-based suppression left
+		 both probes reported, name-based suppressed the vendored one and kept reporting ours). The house ruleset has
+		 exactly one RegexpMultiline module, so the name pattern suppresses nothing else. -->
+	<suppress files="[\\/]mpj[\\/]" checks="RegexpMultiline"/>
+	<suppress files="[\\/]dependencies[\\/]" checks="RegexpMultiline"/>
 </suppressions>
