@@ -140,14 +140,16 @@ public class GenerateSourcesMojo extends AInvesdwinMojo {
 			Collections.reverse(dotSplit);
 			packages.addAll(dotSplit);
 		}
-		String packageDeclaration = "";
-		String packageFilePath = "";
+		final StringBuilder packageDeclarationBuilder = new StringBuilder();
+		final StringBuilder packageFilePathBuilder = new StringBuilder();
 		for (final String p : packages) {
-			packageDeclaration += p + ".";
-			packageFilePath += p + "/";
+			packageDeclarationBuilder.append(p).append('.');
+			packageFilePathBuilder.append(p).append('/');
 		}
-		packageDeclaration = packageDeclaration.substring(0, packageDeclaration.length() - 1);
-		packageFilePath = packageFilePath.substring(0, packageFilePath.length() - 1);
+		packageDeclarationBuilder.setLength(packageDeclarationBuilder.length() - 1);
+		packageFilePathBuilder.setLength(packageFilePathBuilder.length() - 1);
+		final String packageDeclaration = packageDeclarationBuilder.toString();
+		final String packageFilePath = packageFilePathBuilder.toString();
 
 		String schemaPath = xsdFile.getAbsolutePath().replace("\\", "/");
 		schemaPath = schemaPath.substring(schemaPath.indexOf("/META-INF/"));
