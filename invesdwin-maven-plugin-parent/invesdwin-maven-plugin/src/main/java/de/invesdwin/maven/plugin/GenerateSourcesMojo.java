@@ -142,7 +142,8 @@ public class GenerateSourcesMojo extends AInvesdwinMojo {
 		}
 		final StringBuilder packageDeclarationBuilder = new StringBuilder();
 		final StringBuilder packageFilePathBuilder = new StringBuilder();
-		for (final String p : packages) {
+		for (int elementIndex = 0; elementIndex < packages.size(); elementIndex++) {
+			final String p = packages.get(elementIndex);
 			packageDeclarationBuilder.append(p).append('.');
 			packageFilePathBuilder.append(p).append('/');
 		}
