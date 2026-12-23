@@ -189,14 +189,14 @@ public class InitializeMojo extends AInvesdwinMojo {
 			// filter only in current directory
 			// see:
 			// http://git.661346.n2.nabble.com/gitignore-how-to-ignore-only-in-current-directory-td5091741.html
-			String newAdjContent = "";
+			final StringBuilder newAdjContent = new StringBuilder(newContent.length() + 16);
 			for (String line : newContent.split("\n")) {
 				if (!StringUtils.isBlank(line) && !line.startsWith("/")) {
-					newAdjContent += "/" + line + "\n";
+					newAdjContent.append('/').append(line).append('\n');
 				}
 			}
 
-			writeFileIfDifferent(new File(getProject().getBasedir(), ".gitignore"), newAdjContent);
+			writeFileIfDifferent(new File(getProject().getBasedir(), ".gitignore"), newAdjContent.toString());
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		}
