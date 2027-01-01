@@ -24,4 +24,27 @@
 		</dependency>
 	</dependencies>
 
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-checkstyle-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>checkstyle-check</id>
+						<phase>process-test-classes</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<configuration>
+							<cacheFile>${project.build.directory}/checkstyle-cache-${maven.build.timestamp}.xml</cacheFile>
+							<configLocation>${basedir}/../invesdwin-maven-plugin/src/main/java/invesdwin-eclipse-settings/.settings/checkstyle.config.xml</configLocation>
+							<propertyExpansion>config_loc=${basedir}/../invesdwin-maven-plugin/src/main/java/invesdwin-eclipse-settings/.settings</propertyExpansion>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
 </project>

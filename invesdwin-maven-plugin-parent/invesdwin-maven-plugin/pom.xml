@@ -44,6 +44,10 @@
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
+			<groupId>it.unimi.dsi</groupId>
+			<artifactId>fastutil</artifactId>
+		</dependency>
+		<dependency>
 			<groupId>org.apache.logging.log4j</groupId>
 			<artifactId>log4j-transform-maven-shade-plugin-extensions</artifactId>
 		</dependency>
@@ -73,5 +77,27 @@
 		</dependency>
 	</dependencies>
 
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-checkstyle-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>checkstyle-check</id>
+						<phase>process-test-classes</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<configuration>
+							<cacheFile>${project.build.directory}/checkstyle-cache-${maven.build.timestamp}.xml</cacheFile>
+							<configLocation>${basedir}/src/main/java/invesdwin-eclipse-settings/.settings/checkstyle.config.xml</configLocation>
+							<propertyExpansion>config_loc=${basedir}/src/main/java/invesdwin-eclipse-settings/.settings</propertyExpansion>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
 
 </project>
