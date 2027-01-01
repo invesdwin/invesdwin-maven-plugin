@@ -11,7 +11,7 @@ import de.invesdwin.maven.plugin.util.internal.WebFragmentOrdering;
 // @NotThreadSafe
 public abstract class AWebFragmentConfigurationMerger {
 
-	private static final String CONFIGURATION_OPEN = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+    private static final String CONFIGURATION_OPEN = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             + "<web-app xmlns=\"https://jakarta.ee/xml/ns/jakartaee\"\n"
             + "         xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n"
             + "         xsi:schemaLocation=\"https://jakarta.ee/xml/ns/jakartaee \n"
@@ -23,7 +23,7 @@ public abstract class AWebFragmentConfigurationMerger {
         try {
             throw new RuntimeException("At: " + r.getURI(), cause);
         } catch (final IOException e) {
-        	throw new RuntimeException(cause);
+            throw new RuntimeException(cause);
         }
     }
 
@@ -41,7 +41,7 @@ public abstract class AWebFragmentConfigurationMerger {
         }
     }
 
-    protected abstract void logWebFragmentsBeingLoaded(final List<WebFragmentResource> webFragments);
+    protected abstract void logWebFragmentsBeingLoaded(List<WebFragmentResource> webFragments);
 
     public List<WebFragmentResource> findResources() throws IOException {
         final Iterable<? extends Resource> resources = getResources();

@@ -3,17 +3,15 @@ package de.invesdwin.maven.plugin;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.Charset;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 
 import javax.annotation.concurrent.NotThreadSafe;
 
-import org.apache.commons.io.FileUtils;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
+
+import de.invesdwin.maven.plugin.util.Files;
 
 /**
  * Attests that the house checkstyle gate actually read this module's sources.
@@ -95,19 +93,28 @@ public class CheckstyleAttestMojo extends AInvesdwinMojo {
         return roots;
     }
 
-    private static int countJavaFiles(final List<String> roots) throws MojoExecutionException {
+    private static int countJavaFiles(final List<String> roots) {
         int count = 0;
         for (final String root : roots) {
-            final Path path = new File(root).toPath();
-            if (!Files.isDirectory(path)) {
-                continue;
+            final File dir = new File(root);
+            if (dir.isDirectory()) {
+                count += countJavaFilesIn(dir);
             }
-            try (Stream<Path> stream = Files.walk(path)) {
-                count += (int) stream.filter(Files::isRegularFile)
-                        .filter(p -> p.getFileName().toString().endsWith(".java"))
-                        .count();
-            } catch (final IOException e) {
-                throw new MojoExecutionException("checkstyle-attest: cannot walk source root " + path, e);
+        }
+        return count;
+    }
+
+    private static int countJavaFilesIn(final File dir) {
+        int count = 0;
+        final File[] files = dir.listFiles();
+        if (files == null) {
+            return 0;
+        }
+        for (final File file : files) {
+            if (file.isDirectory()) {
+                count += countJavaFilesIn(file);
+            } else if (file.getName().endsWith(".java")) {
+                count++;
             }
         }
         return count;
@@ -115,7 +122,7 @@ public class CheckstyleAttestMojo extends AInvesdwinMojo {
 
     private static String readReport(final File report) throws MojoExecutionException {
         try {
-            return FileUtils.readFileToString(report, Charset.defaultCharset());
+            return Files.readFileToString(report, Charset.defaultCharset());
         } catch (final IOException e) {
             throw new MojoExecutionException("checkstyle-attest: cannot read " + report, e);
         }
